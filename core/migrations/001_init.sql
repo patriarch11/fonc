@@ -30,5 +30,6 @@ CREATE TABLE currency (
     OR length(created_by) = 16
   ),
   hlc INTEGER NOT NULL,
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  deleted INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
 ) STRICT;
