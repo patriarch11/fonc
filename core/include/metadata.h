@@ -11,6 +11,7 @@ typedef struct {
     bool has_created_by;
     int64_t created_at;
     uint64_t hlc;
+    bool deleted;
 } Metadata;
 
 #endif

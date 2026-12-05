@@ -3,8 +3,8 @@
 
 #include <sqlite3.h>
 
-#include "uuid.h"
 #include "hlc.h"
+#include "uuid.h"
 #include "uuid_gen.h"
 
 struct Core {
