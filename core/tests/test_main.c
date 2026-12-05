@@ -5,7 +5,7 @@ int main(void) {
     test_uuid_gen();
     test_hlc();
     test_db();
-    // test_account();
+    test_core();
     puts("all tests passed");
     return 0;
 }

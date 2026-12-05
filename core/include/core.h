@@ -6,7 +6,8 @@
 
 typedef struct Core Core;
 
-FoncResult core_open(char const *db_path, Uuid device_id, Core **out);
+FoncResult core_open(const char *db_path, Uuid device_id, Core **out);
+// core тут очищаємо
 FoncResult core_close(Core **core);
 
 #endif

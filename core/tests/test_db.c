@@ -29,6 +29,7 @@ static void test_db_migrate(void) {
     assert(rc == SQLITE_OK);
 }
 
+// покашо один жидінький тест, просто шоб подивиться шо запускається, поки свіфт не підключили
 void test_db(void) {
     test_db_migrate();
 }

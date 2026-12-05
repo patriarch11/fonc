@@ -4,6 +4,6 @@
 void test_uuid_gen(void);
 void test_hlc(void);
 void test_db(void);
-// void test_account(void);
+void test_core(void);
 
 #endif
