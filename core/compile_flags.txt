@@ -1,0 +1,10 @@
+-std=c17
+-Wall
+-Wextra
+-Wpedantic
+-Isrc
+-Iinclude
+-isystem
+vendor/uuidv7
+-isystem
+vendor/sqlite
