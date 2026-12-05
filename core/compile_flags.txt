@@ -8,3 +8,4 @@
 vendor/uuidv7
 -isystem
 vendor/sqlite
+-Ibuild/gen
