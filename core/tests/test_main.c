@@ -3,6 +3,7 @@
 
 int main(void) {
     test_uuid();
+    test_hlc();
     // test_account();
     puts("all tests passed");
     return 0;

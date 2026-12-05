@@ -19,8 +19,9 @@ CREATE TABLE operation_log (
 CREATE TABLE currency (
     code TEXT NOT NULL PRIMARY KEY,
     minor_units INTEGER NOT NULL CHECK(minor_units >= 0),
-    created_by BLOB CHECK(created_by IS NULL OR length(created_by) = 16),
     icon TEXT,
+    created_by BLOB CHECK(created_by IS NULL OR length(created_by) = 16),
+    hlc INTEGER NOT NULL,
     created_at INTEGER NOT NULL,
     updated_at INTEGER
 ) STRICT;
