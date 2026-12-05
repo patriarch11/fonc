@@ -6,7 +6,6 @@
 #include "db.h"
 #include "utils.h"
 
-
 int db_open(const char *path, sqlite3 **out) {
     *out = NULL;
 
@@ -23,15 +22,11 @@ int db_open(const char *path, sqlite3 **out) {
 
     sqlite3_busy_timeout(db, 2000); // ждем 2с, якшо у бази інше зʼєднання
 
-    char *err  = NULL;
-    rc = sqlite3_exec(
-        db,
-        "PRAGMA journal_mode = WAL;"
-        "PRAGMA foreign_keys = ON;",
-        NULL,
-        NULL,
-        &err
-    );
+    char *err = NULL;
+    rc = sqlite3_exec(db,
+                      "PRAGMA journal_mode = WAL;"
+                      "PRAGMA foreign_keys = ON;",
+                      NULL, NULL, &err);
     if (rc != SQLITE_OK) {
         fprintf(stderr, "db_open(%s) pragma: %s\n", path, err ? err : sqlite3_errstr(rc));
         sqlite3_free(err);
@@ -51,7 +46,6 @@ static const char *const migrations[] = {
     migration_001_init,
 };
 
-
 int db_migrate(sqlite3 *db) {
     sqlite3_stmt *st = NULL;
     int rc = sqlite3_prepare_v2(db, "PRAGMA user_version", -1, &st, NULL);
@@ -62,7 +56,7 @@ int db_migrate(sqlite3 *db) {
     int version = 0;
     rc = sqlite3_step(st);
     if (rc == SQLITE_ROW) {
-        version = sqlite3_column_int(st,  0);
+        version = sqlite3_column_int(st, 0);
         rc = SQLITE_OK;
     }
     if (rc != SQLITE_OK) {
@@ -79,18 +73,16 @@ int db_migrate(sqlite3 *db) {
         snprintf(pragma, sizeof pragma, "PRAGMA user_version = %zu", i + 1);
 
         char *err = NULL;
-        if (
-            (rc = sqlite3_exec(db, "BEGIN", NULL, NULL, &err)) != SQLITE_OK ||
+        if ((rc = sqlite3_exec(db, "BEGIN", NULL, NULL, &err)) != SQLITE_OK ||
             (rc = sqlite3_exec(db, migrations[i], NULL, NULL, &err)) != SQLITE_OK ||
             (rc = sqlite3_exec(db, pragma, NULL, NULL, &err)) != SQLITE_OK ||
-            (rc = sqlite3_exec(db, "COMMIT", NULL, NULL, &err)) != SQLITE_OK
-        ) {
+            (rc = sqlite3_exec(db, "COMMIT", NULL, NULL, &err)) != SQLITE_OK) {
             fprintf(stderr, "db_migrate(%03zu): %s\n", i + 1, err ? err : sqlite3_errstr(rc));
             free(err);
-            sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL); // тут теж пох, але треба чекнуть, шоб откатувалось якшо шо
+            sqlite3_exec(db, "ROLLBACK", NULL, NULL,
+                         NULL); // тут теж пох, але треба чекнуть, шоб откатувалось якшо шо
             return rc;
         }
-
     }
 
     return SQLITE_OK;

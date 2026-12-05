@@ -1,8 +1,8 @@
-#include <stdio.h>
 #include "tests.h"
+#include <stdio.h>
 
 int main(void) {
-    test_uuid();
+    test_uuid_gen();
     test_hlc();
     test_db();
     // test_account();

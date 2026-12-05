@@ -3,7 +3,9 @@
 
 #define COUNTER_BYTES 16
 
-static uint64_t max_unit64(uint64_t a, uint64_t b) { return a > b ? a : b; }
+static uint64_t max_unit64(uint64_t a, uint64_t b) {
+    return a > b ? a : b;
+}
 
 void hlc_observe(Hlc *hlc, uint64_t seen) {
     hlc->last = max_unit64(hlc->last, seen);

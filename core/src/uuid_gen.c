@@ -1,12 +1,11 @@
-#include "uuid.h"
+#include "uuid_gen.h"
 
 #include <string.h>
 #include <uuidv7.h>
 
 UuidError uuid_generate(UuidGen *gen, uint64_t now_ms, const uint8_t rnd[10], Uuid *out) {
     Uuid id;
-    int8_t status = uuidv7_generate(id.bytes, now_ms, rnd,
-                                    gen->has_last ? gen->last.bytes : NULL);
+    int8_t status = uuidv7_generate(id.bytes, now_ms, rnd, gen->has_last ? gen->last.bytes : NULL);
     if (status < 0) {
         return UUID_ERR_TIMESTAMP;
     }

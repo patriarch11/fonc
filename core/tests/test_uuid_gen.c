@@ -1,8 +1,8 @@
 #include <assert.h>
 #include <string.h>
 
-#include "uuid.h"
 #include "tests.h"
+#include "uuid_gen.h"
 
 // 2026-12-04T00:00:00Z
 #define T0 1796342400000ull
@@ -64,7 +64,7 @@ static void test_parse_errors(void) {
     assert(uuid_from_string(bad_char, strlen(bad_char), &id) == UUID_ERR_PARSE);
 }
 
-void test_uuid(void) {
+void test_uuid_gen(void) {
     test_version_and_variant();
     test_monotonic_same_ms();
     test_monotonic_clock_behind();

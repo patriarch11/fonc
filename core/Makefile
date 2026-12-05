@@ -44,5 +44,10 @@ test: build/test
 clean:
 	rm -rf build
 
+format:
+	clang-format -i src/*.c src/*.h include/*.h tests/*.c tests/*.h
+	for f in migrations/*.sql; do sql-formatter --language sqlite --fix "$$f"; done
+
+
 -include $(OBJ:.o=.d)
-.PHONY: test clean gen
+.PHONY: test clean gen format

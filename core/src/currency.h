@@ -3,15 +3,14 @@
 
 #include <stdint.h>
 
-#include "metadata.h"
 #include "icon.h"
+#include "metadata.h"
 
 #define CURRENCY_CODE_MAX 8
 
 typedef struct {
-    char s[CURRENCY_CODE_MAX + 1];  // example: USD + \0
+    char s[CURRENCY_CODE_MAX + 1]; // example: USD + \0
 } CurrencyCode;
-
 
 typedef struct {
     CurrencyCode code;

@@ -1,5 +1,5 @@
 #ifndef FONC_DB_H
-#define  FONC_DB_H
+#define FONC_DB_H
 
 #include <sqlite3.h>
 #include <stddef.h>
