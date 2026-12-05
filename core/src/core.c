@@ -49,11 +49,17 @@ EntityId entity_id_from_uuid(Uuid id) {
     return e;
 }
 
-// не має бути довшим за UUID_SIZE;
-EntityId entity_id_from_str(char *id) {
-    EntityId e = {.len = (uint8_t)strlen(id)};
-    memcpy(e.bytes, id, e.len);
-    return e;
+FoncResult entity_id_from_str(const char *id, EntityId *out) {
+    size_t len = strlen(id);
+    if (len > ENTITY_ID_MAX) {
+        return FONC_ERR_TOO_BIG_ENTITY_ID;
+    }
+
+    EntityId e = {.len = (uint8_t)len};
+    memcpy(e.bytes, id, len);
+
+    *out = e;
+    return FONC_OK;
 }
 
 static const char *opkind_name(OpKind k) {
@@ -114,7 +120,7 @@ FoncResult core_write_begin(Core *core, uint64_t *hlc) {
     char *err = NULL;
     int rc;
     if ((rc = sqlite3_exec(core->db, "BEGIN", NULL, NULL, &err)) != SQLITE_OK) {
-        fprintf(stderr, "core_write_begin: %s\n", err ? err : sqlite3_errstr(rc));
+        fprintf(stderr, "core_write_begin: %s\n", err ? err : sqlite3_errmsg(core->db));
         sqlite3_free(err);
         return FONC_ERR_INTERNAL;
     }
@@ -144,7 +150,7 @@ FoncResult core_write_commit(Core *core, Entity entity, EntityId entity_id, OpKi
     if (rc == SQLITE_OK) rc = sqlite3_bind_blob(st, 6, payload, payload_len, SQLITE_TRANSIENT);
 
     if (rc != SQLITE_OK) {
-        fprintf(stderr, "core_write_commit: prepare stmt: %s\n", sqlite3_errstr(rc));
+        fprintf(stderr, "core_write_commit: prepare stmt: %s\n", sqlite3_errmsg(core->db));
         sqlite3_finalize(st);
         core_write_rollback(core);
 
@@ -155,7 +161,7 @@ FoncResult core_write_commit(Core *core, Entity entity, EntityId entity_id, OpKi
     sqlite3_finalize(st);
 
     if (rc != SQLITE_DONE) {
-        fprintf(stderr, "core_write_commit: step: %s\n", sqlite3_errstr(rc));
+        fprintf(stderr, "core_write_commit: step: %s\n", sqlite3_errmsg(core->db));
         core_write_rollback(core);
 
         return FONC_ERR_INTERNAL;
@@ -163,7 +169,7 @@ FoncResult core_write_commit(Core *core, Entity entity, EntityId entity_id, OpKi
 
     char *err = NULL;
     if ((rc = sqlite3_exec(core->db, "COMMIT", NULL, NULL, &err)) != SQLITE_OK) {
-        fprintf(stderr, "core_write_commit: commit: %s\n", err ? err : sqlite3_errstr(rc));
+        fprintf(stderr, "core_write_commit: commit: %s\n", err ? err : sqlite3_errmsg(core->db));
         sqlite3_free(err);
         core_write_rollback(core);
         return FONC_ERR_INTERNAL;

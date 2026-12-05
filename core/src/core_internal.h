@@ -4,6 +4,7 @@
 #include <sqlite3.h>
 #include <stdint.h>
 
+#include "api.h"
 #include "core.h"
 #include "hlc.h"
 #include "uuid.h"
@@ -19,7 +20,7 @@ typedef struct {
 _Static_assert(UUID_SIZE <= ENTITY_ID_MAX, "UUID must fit into EntityId");
 
 EntityId entity_id_from_uuid(Uuid id);
-EntityId entity_id_from_str(char *id);
+FoncResult entity_id_from_str(const char *id, EntityId *out);
 
 typedef enum {
     ENTITY_CURRENCY,
