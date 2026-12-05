@@ -78,7 +78,7 @@ int db_migrate(sqlite3 *db) {
             (rc = sqlite3_exec(db, pragma, NULL, NULL, &err)) != SQLITE_OK ||
             (rc = sqlite3_exec(db, "COMMIT", NULL, NULL, &err)) != SQLITE_OK) {
             fprintf(stderr, "db_migrate(%03zu): %s\n", i + 1, err ? err : sqlite3_errstr(rc));
-            free(err);
+            sqlite3_free(err);
             sqlite3_exec(db, "ROLLBACK", NULL, NULL,
                          NULL); // тут теж пох, але треба чекнуть, шоб откатувалось якшо шо
             return rc;

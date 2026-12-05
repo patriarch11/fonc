@@ -4,6 +4,7 @@
 #include <sqlite3.h>
 #include <stdint.h>
 
+_Static_assert(CURRENCY_CODE_MAX <= ENTITY_ID_MAX, "currency code must fit into EntityId");
 // static int bind_currency_code(sqlite3_stmt *st, int i, CurrencyCode code) {
 //     return sqlite3_bind_text(st, i, code.s, -1, SQLITE_TRANSIENT);
 // }

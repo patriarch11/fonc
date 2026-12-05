@@ -1,4 +1,5 @@
 #include "uuid_gen.h"
+#include "uuid.h"
 
 #include <string.h>
 #include <uuidv7.h>
@@ -38,11 +39,11 @@ UuidError uuid_from_string(const char *str, size_t len, Uuid *out) {
 }
 
 bool uuid_eq(Uuid a, Uuid b) {
-    return memcmp(a.bytes, b.bytes, sizeof a.bytes) == 0;
+    return memcmp(a.bytes, b.bytes, UUID_SIZE) == 0;
 }
 
 int uuid_cmp(Uuid a, Uuid b) {
-    return memcmp(a.bytes, b.bytes, sizeof a.bytes);
+    return memcmp(a.bytes, b.bytes, UUID_SIZE);
 }
 
 uint64_t uuid_timestamp_ms(Uuid id) {
