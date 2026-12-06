@@ -1,12 +1,12 @@
 #ifndef FONC_OPLOG_H
 #define FONC_OPLOG_H
 
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
-#include "uuid.h"
 #include "api.h"
 #include "core.h"
+#include "uuid.h"
 
 #define ENTITY_ID_MAX 16
 
@@ -16,7 +16,6 @@ typedef struct {
 } EntityId;
 
 _Static_assert(UUID_SIZE <= ENTITY_ID_MAX, "UUID must fit into EntityId");
-
 
 EntityId entity_id_from_uuid(Uuid id);
 FoncResult entity_id_from_str(const char *id, EntityId *out);
@@ -32,10 +31,9 @@ typedef enum {
     OP_DELETE,
 } OpKind;
 
-
 FoncResult oplog_begin(Core *core, uint64_t *hlc);
 FoncResult oplog_commit(Core *core, Entity entity, EntityId entity_id, OpKind kind,
-                             const uint8_t *payload, size_t payload_len, uint64_t hlc);
+                        const uint8_t *payload, size_t payload_len, uint64_t hlc);
 void oplog_rollback(Core *core);
 
 #endif
