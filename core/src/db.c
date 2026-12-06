@@ -1,5 +1,7 @@
 #include <sqlite3.h>
+#include <stdarg.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -35,6 +37,99 @@ int db_open(const char *path, sqlite3 **out) {
     }
 
     *out = db;
+    return rc;
+}
+
+/**************************** обгортки над sqlite ***********************************/
+
+static int bind_va(sqlite3_stmt *st, const char *spec, va_list ap) {
+    int rc = SQLITE_OK;
+    for (int i = 0; spec[i] != '\0' && rc == SQLITE_OK; i++) {
+        int idx = i + 1;
+        switch (spec[i]) {
+        case 'i':
+            rc = sqlite3_bind_int(st, idx, va_arg(ap, int));
+            break;
+        case 'I':
+            rc = sqlite3_bind_int64(st, idx, va_arg(ap, int64_t));
+            break;
+        case 't': {
+            const char *s = va_arg(ap, const char *);
+            rc = s ? sqlite3_bind_text(st, idx, s, -1, SQLITE_TRANSIENT)
+                   : sqlite3_bind_null(st, idx);
+            break;
+        }
+        case 'b': {
+            const void *p = va_arg(ap, const void *);
+            size_t size = va_arg(ap, size_t);
+            rc = sqlite3_bind_blob(st, idx, p, size, SQLITE_TRANSIENT);
+            break;
+        }
+        case 'n':
+            rc = sqlite3_bind_null(st, idx);
+            break;
+        default:
+            rc = SQLITE_MISUSE;
+        }
+    }
+    return rc;
+}
+
+static int prepare_va(sqlite3 *db, sqlite3_stmt **out, const char *sql, const char *spec,
+                      va_list ap) {
+    *out = NULL;
+    sqlite3_stmt *st = NULL;
+
+    int rc = sqlite3_prepare_v2(db, sql, -1, &st, NULL);
+    if (rc == SQLITE_OK) rc = bind_va(st, spec, ap);
+    if (rc != SQLITE_OK) {
+        sqlite3_finalize(st);
+        return rc;
+    }
+
+    *out = st;
+    return SQLITE_OK;
+}
+
+/*
+ * spec:
+ * i - int
+ * I - int64_t
+ * t - char *
+ * b - void *, size_t
+ * n - null
+ */
+int db_prepare_args(sqlite3 *db, sqlite3_stmt **out, const char *sql, const char *spec, ...) {
+    va_list ap;
+    va_start(ap, spec);
+    int rc = prepare_va(db, out, sql, spec, ap);
+    va_end(ap);
+
+    return rc;
+}
+
+/*
+ * spec:
+ * i - int
+ * I - int64_t
+ * t - char *
+ * b - void *, size_t
+ * n - null
+ *
+ * rc повертається як є sqlite, або SQLITE_DONE або SQLITE_OK - у разі успіху
+ * з помилками відповідно
+ */
+int db_exec_args(sqlite3 *db, const char *sql, const char *spec, ...) {
+    va_list ap;
+    va_start(ap, spec);
+
+    sqlite3_stmt *st = NULL;
+    int rc = prepare_va(db, &st, sql, spec, ap);
+    if (rc == SQLITE_OK) rc = sqlite3_step(st);
+
+    va_end(ap);
+    sqlite3_finalize(st);
+
     return rc;
 }
 
