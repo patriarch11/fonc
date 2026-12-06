@@ -11,25 +11,32 @@
 
 static const uint8_t RND[10] = {0xFF, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 
-static void test_core_open_and_core_close(void) {
+Core *open_test_core(void) {
     UuidGen gen = {0};
 
     Uuid device_id;
     uuid_generate(&gen, NOW, RND, &device_id);
 
     Core *core = NULL;
-    int rc = core_open(":memory:", device_id, &core);
+    FoncResult rc = core_open(":memory:", device_id, &core);
+
+    assert(rc == FONC_OK && core != NULL);
+    return core;
+}
+
+void close_test_core(Core **core) {
+    FoncResult rc = core_close(core);
 
     assert(rc == FONC_OK);
-    assert(core != NULL);
+    assert(*core == NULL);
+}
 
-    rc = core_close(&core);
-
-    assert(rc == FONC_OK);
-    assert(core == NULL);
+static void test_core_lifecicle_correct_starts_and_ends(void) {
+    Core *core = open_test_core();
+    close_test_core(&core);
 }
 
 // покашо один жидінький тест, просто шоб подивиться шо запускається, поки свіфт не підключили
 void test_core(void) {
-    test_core_open_and_core_close();
+    test_core_lifecicle_correct_starts_and_ends();
 }

@@ -117,11 +117,9 @@ FoncResult core_close(Core **core) {
 }
 
 FoncResult core_write_begin(Core *core, uint64_t *hlc) {
-    char *err = NULL;
     int rc;
-    if ((rc = sqlite3_exec(core->db, "BEGIN", NULL, NULL, &err)) != SQLITE_OK) {
-        fprintf(stderr, "core_write_begin: %s\n", err ? err : sqlite3_errmsg(core->db));
-        sqlite3_free(err);
+    if ((rc = db_exec_args(core->db, "BEGIN", "")) != SQLITE_DONE) {
+        fprintf(stderr, "core_write_begin: %s\n", sqlite3_errmsg(core->db));
         return FONC_ERR_INTERNAL;
     }
 
@@ -132,45 +130,25 @@ FoncResult core_write_begin(Core *core, uint64_t *hlc) {
 
 FoncResult core_write_commit(Core *core, Entity entity, EntityId entity_id, OpKind kind,
                              const uint8_t *payload, size_t payload_len, uint64_t hlc) {
-    sqlite3_stmt *st = NULL;
-
-    int rc = sqlite3_prepare_v2(
-        core->db,
-        "INSERT INTO oplog (device_id, seq, hlc, entity, entity_id, kind, payload)"
-        "VALUES (?1, (SELECT COALESCE(MAX(seq), 0) FROM oplog WHERE device_id = ?1) + 1, "
-        "?2, ?3, ?4, ?5, ?6)",
-        -1, &st, NULL);
-    if (rc == SQLITE_OK)
-        rc = sqlite3_bind_blob(st, 1, core->device_id.bytes, UUID_SIZE, SQLITE_TRANSIENT);
-    if (rc == SQLITE_OK) rc = sqlite3_bind_int64(st, 2, hlc);
-    if (rc == SQLITE_OK) rc = sqlite3_bind_text(st, 3, entity_name(entity), -1, SQLITE_TRANSIENT);
-    if (rc == SQLITE_OK)
-        rc = sqlite3_bind_blob(st, 4, entity_id.bytes, entity_id.len, SQLITE_TRANSIENT);
-    if (rc == SQLITE_OK) rc = sqlite3_bind_text(st, 5, opkind_name(kind), -1, SQLITE_TRANSIENT);
-    if (rc == SQLITE_OK) rc = sqlite3_bind_blob(st, 6, payload, payload_len, SQLITE_TRANSIENT);
-
-    if (rc != SQLITE_OK) {
-        fprintf(stderr, "core_write_commit: prepare stmt: %s\n", sqlite3_errmsg(core->db));
-        sqlite3_finalize(st);
-        core_write_rollback(core);
-
-        return FONC_ERR_INTERNAL;
-    }
-
-    rc = sqlite3_step(st);
-    sqlite3_finalize(st);
+    int rc =
+        db_exec_args(core->db,
+                     "INSERT INTO oplog (device_id, seq, hlc, entity, entity_id, kind, payload)"
+                     "VALUES (?1, "
+                     "(SELECT COALESCE(MAX(seq), 0) FROM oplog WHERE device_id = ?1) + 1, "
+                     "?2, ?3, ?4, ?5, ?6)",
+                     "bItbtb", (void *)core->device_id.bytes, (size_t)UUID_SIZE, (int64_t)hlc,
+                     entity_name(entity), (void *)entity_id.bytes, (size_t)entity_id.len,
+                     opkind_name(kind), (void *)payload, payload_len);
 
     if (rc != SQLITE_DONE) {
-        fprintf(stderr, "core_write_commit: step: %s\n", sqlite3_errmsg(core->db));
+        fprintf(stderr, "core_write_commit: insert_oplog: %s\n", sqlite3_errmsg(core->db));
         core_write_rollback(core);
 
         return FONC_ERR_INTERNAL;
     }
 
-    char *err = NULL;
-    if ((rc = sqlite3_exec(core->db, "COMMIT", NULL, NULL, &err)) != SQLITE_OK) {
-        fprintf(stderr, "core_write_commit: commit: %s\n", err ? err : sqlite3_errmsg(core->db));
-        sqlite3_free(err);
+    if ((rc = db_exec_args(core->db, "COMMIT", "")) != SQLITE_DONE) {
+        fprintf(stderr, "core_write_commit: commit: %s\n", sqlite3_errmsg(core->db));
         core_write_rollback(core);
         return FONC_ERR_INTERNAL;
     }
@@ -179,5 +157,8 @@ FoncResult core_write_commit(Core *core, Entity entity, EntityId entity_id, OpKi
 }
 
 void core_write_rollback(Core *core) {
-    sqlite3_exec(core->db, "ROLLBACK", NULL, NULL, NULL); // тут теж поки ігноримо
+    int rc = db_exec_args(core->db, "ROLLBACK", ""); // ззовні покишо ігноримо
+    if (rc != SQLITE_DONE) {
+        fprintf(stderr, "core_write_rollback: %s\n", sqlite3_errmsg(core->db));
+    }
 }
