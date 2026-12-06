@@ -46,7 +46,17 @@ FoncResult core_open(const char *db_path, Uuid device_id, Core **out) {
         return FONC_ERR_DB_MIGRATION;
     }
 
-    // TODO: витягнути останній hlc з oplog
+    sqlite3_stmt *st = NULL;
+    int hlc_rc = db_prepare_args(core->db, &st, "SELECT COALESCE(MAX(hlc), 0) FROM oplog", "");
+    if (hlc_rc == SQLITE_OK) hlc_rc = sqlite3_step(st);
+    if (hlc_rc == SQLITE_ROW) hlc_observe(&core->hlc, (uint64_t)sqlite3_column_int64(st, 0));
+    sqlite3_finalize(st);
+
+    if (hlc_rc != SQLITE_ROW) {
+        fprintf(stderr, "core_open: restore hlc: %s\n", sqlite3_errmsg(core->db));
+        core_close(&core);
+        return FONC_ERR_HLC_RESTORE;
+    }
 
     core->device_id = device_id;
 
