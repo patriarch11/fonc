@@ -6,6 +6,7 @@ int main(void) {
     test_hlc();
     test_db();
     test_core();
+    test_oplog();
     puts("all tests passed");
     return 0;
 }

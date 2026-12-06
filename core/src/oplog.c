@@ -9,12 +9,6 @@
 #include <stdlib.h>
 #include <time.h>
 
-static uint64_t now_ms(void) {
-    struct timespec ts;
-    if (timespec_get(&ts, TIME_UTC) != TIME_UTC) return 0;
-    return (uint64_t)ts.tv_sec * 1000u + (uint64_t)ts.tv_nsec / 1000000u;
-}
-
 static const char *entity_name(Entity e) {
     switch (e) {
     case ENTITY_CURRENCY:

@@ -116,7 +116,7 @@ int db_prepare_args(sqlite3 *db, sqlite3_stmt **out, const char *sql, const char
  * b - void *, size_t
  * n - null
  *
- * rc повертається як є sqlite, або SQLITE_DONE або SQLITE_OK - у разі успіху
+ * rc повертається як є sqlite, або SQLITE_DONE або SQLITE_ROW - у разі успіху
  * з помилками відповідно
  */
 int db_exec_args(sqlite3 *db, const char *sql, const char *spec, ...) {

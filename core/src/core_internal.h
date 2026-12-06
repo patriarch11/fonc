@@ -4,6 +4,7 @@
 #include <sqlite3.h>
 #include <stdint.h>
 
+#include "api.h"
 #include "hlc.h"
 #include "uuid.h"
 #include "uuid_gen.h"
@@ -14,5 +15,8 @@ struct Core {
     UuidGen uuid_gen;
     Hlc hlc;
 };
+
+uint64_t now_ms(void);
+FoncResult core_gen_id(struct Core *core, Uuid *out);
 
 #endif
