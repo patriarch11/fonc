@@ -1,30 +1,14 @@
 #include <assert.h>
 #include <sqlite3.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
 
 #include "db.h"
 #include "tests.h"
 
-static sqlite3 *open_test_db(void) {
-    sqlite3 *db = NULL;
-
-    int rc = db_open(":memory:", &db);
-    assert(rc == SQLITE_OK && db != NULL);
-
-    rc = db_migrate(db);
-    assert(rc == SQLITE_OK);
-
-    return db;
-}
-
-static void close_test_db(sqlite3 *db) {
-    int rc = sqlite3_close_v2(db);
-    assert(rc == SQLITE_OK);
-}
-
 static void test_db_migrate_creates_currency_table(void) {
-    sqlite3 *db = open_test_db();
+    sqlite3 *db = open_test_db(true);
 
     int rc = db_exec_args(
         db, "INSERT INTO currency (code, minor_units, hlc, created_at) VALUES (?1, ?2, ?3, ?4)",
@@ -35,7 +19,7 @@ static void test_db_migrate_creates_currency_table(void) {
 }
 
 static void test_db_prepare_args_binds_params(void) {
-    sqlite3 *db = open_test_db();
+    sqlite3 *db = open_test_db(false);
 
     const uint8_t blob[2] = {0xAB, 0xCD};
     sqlite3_stmt *st = NULL;
@@ -52,7 +36,7 @@ static void test_db_prepare_args_binds_params(void) {
 }
 
 static void test_db_exec_args_returns_step_code(void) {
-    sqlite3 *db = open_test_db();
+    sqlite3 *db = open_test_db(true);
 
     int plain = db_exec_args(
         db, "INSERT INTO currency (code, minor_units, hlc, created_at) VALUES (?1, ?2, ?3, ?4)",

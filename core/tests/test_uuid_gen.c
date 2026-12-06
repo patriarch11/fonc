@@ -4,40 +4,35 @@
 #include "tests.h"
 #include "uuid_gen.h"
 
-// 2026-12-04T00:00:00Z
-#define T0 1796342400000ull
-
-static const uint8_t RND[10] = {0xFF, 1, 2, 3, 4, 5, 6, 7, 8, 9};
-
 static void test_version_and_variant(void) {
     UuidGen gen = {0};
     Uuid id;
-    assert(uuid_generate(&gen, T0, RND, &id) == UUID_OK);
+    assert(uuid_generate(&gen, TEST_NOW_MS, RND, &id) == UUID_OK);
     assert((id.bytes[6] >> 4) == 7);   // v7
     assert((id.bytes[8] >> 6) == 0x2); // variant 10
-    assert(uuid_timestamp_ms(id) == T0);
+    assert(uuid_timestamp_ms(id) == TEST_NOW_MS);
 }
 
 static void test_monotonic_same_ms(void) {
     UuidGen gen = {0};
     Uuid a, b;
-    assert(uuid_generate(&gen, T0, RND, &a) == UUID_OK);
-    assert(uuid_generate(&gen, T0, RND, &b) == UUID_OK);
+    assert(uuid_generate(&gen, TEST_NOW_MS, RND, &a) == UUID_OK);
+    assert(uuid_generate(&gen, TEST_NOW_MS, RND, &b) == UUID_OK);
     assert(uuid_cmp(a, b) < 0);
 }
 
 static void test_monotonic_clock_behind(void) {
     UuidGen gen = {0};
     Uuid a, b;
-    assert(uuid_generate(&gen, T0, RND, &a) == UUID_OK);
-    assert(uuid_generate(&gen, T0 - 1000, RND, &b) == UUID_OK);
+    assert(uuid_generate(&gen, TEST_NOW_MS, RND, &a) == UUID_OK);
+    assert(uuid_generate(&gen, TEST_NOW_MS - 1000, RND, &b) == UUID_OK);
     assert(uuid_cmp(a, b) < 0);
 }
 
 static void test_invalid_timestamp_keeps_state(void) {
     UuidGen gen = {0};
     Uuid a, b;
-    assert(uuid_generate(&gen, T0, RND, &a) == UUID_OK);
+    assert(uuid_generate(&gen, TEST_NOW_MS, RND, &a) == UUID_OK);
     assert(uuid_generate(&gen, 1ull << 48, RND, &b) == UUID_ERR_TIMESTAMP);
     assert(uuid_eq(gen.last, a));
 }
@@ -45,7 +40,7 @@ static void test_invalid_timestamp_keeps_state(void) {
 static void test_string_roundtrip(void) {
     UuidGen gen = {0};
     Uuid id, parsed;
-    assert(uuid_generate(&gen, T0, RND, &id) == UUID_OK);
+    assert(uuid_generate(&gen, TEST_NOW_MS, RND, &id) == UUID_OK);
 
     char s[UUID_STRING_SIZE];
     uuid_to_string(id, s);
