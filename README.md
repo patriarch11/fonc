@@ -1,6 +1,6 @@
 # FONC - Finances ON C
 ---
-The finances tracker for the MacOS and IOS, the core written in C, the Swift part will use those core through C-api
+Decentralized finances tracker for the MacOS and IOS, the core written in C, the Swift part will use those core through C-api
 ---
 
 ### Setup for local development
@@ -19,3 +19,5 @@ core/
   src/ - the core internal implementation
   tests/ - the core integrations test, uses a in-memory or temp-file sqlite db
 ```
+
+**CAUTION: CORE IS NOT THREAD-SAFE BY DESIGN, as it is just app for my personal usage**
