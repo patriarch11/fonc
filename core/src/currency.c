@@ -1,6 +1,7 @@
 #include "currency.h"
 #include "api.h"
 #include "core_internal.h"
+#include "oplog.h"
 #include <sqlite3.h>
 #include <stdint.h>
 
