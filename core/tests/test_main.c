@@ -7,6 +7,7 @@ int main(void) {
     test_db();
     test_core();
     test_oplog();
+    test_serializer();
     puts("all tests passed");
     return 0;
 }
