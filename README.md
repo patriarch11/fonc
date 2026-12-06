@@ -1,6 +1,6 @@
 # FONC - Finances ON C
 ---
-The finances tracker, the core written in C, the Swift part will use those core through C-api
+The finances tracker for the MacOS and IOS, the core written in C, the Swift part will use those core through C-api
 ---
 
 ### Setup for local development
