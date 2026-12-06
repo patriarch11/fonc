@@ -27,7 +27,7 @@ static void log_core_open(Uuid device_id, uint64_t last_hlc) {
             buf, last_hlc);
 }
 
-uint64_t now_ms(void) {
+uint64_t core_now_ms(void) {
     struct timespec ts;
     if (timespec_get(&ts, TIME_UTC) != TIME_UTC) return 0;
     return (uint64_t)ts.tv_sec * 1000u + (uint64_t)ts.tv_nsec / 1000000u;
@@ -89,6 +89,6 @@ FoncResult core_gen_id(Core *core, Uuid *out) {
     uint8_t rnd[10];
     arc4random_buf(rnd, sizeof rnd);
 
-    return uuid_generate(&core->uuid_gen, now_ms(), rnd, out) == UUID_OK ? FONC_OK
-                                                                         : FONC_ERR_INTERNAL;
+    return uuid_generate(&core->uuid_gen, core_now_ms(), rnd, out) == UUID_OK ? FONC_OK
+                                                                              : FONC_ERR_INTERNAL;
 }

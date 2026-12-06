@@ -1,23 +1,22 @@
 #ifndef FONC_SYNC_H
 #define FONC_SYNC_H
 
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include "uuid.h"
 
-#define U64_SIZE sizeof(uint64_t) // 8
-#define U8_SIZE sizeof(uint8_t) // 1
+#define U64_SIZE sizeof(uint64_t)  // 8
+#define U8_SIZE sizeof(uint8_t)    // 1
 #define SIZE_T_SIZE sizeof(size_t) // 8 бо у нас під 64 бітну ios і macos
 
 typedef struct {
-   uint8_t *data;
-   size_t len;
-   const size_t cap;
-   bool overflow;
+    uint8_t *data;
+    size_t len;
+    const size_t cap;
+    bool overflow;
 } FoncEncoder;
-
 
 // little endian
 void fonc_enc_u64(FoncEncoder *enc, uint64_t v);

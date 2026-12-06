@@ -57,7 +57,7 @@ FoncResult oplog_begin(Core *core, uint64_t *hlc) {
         return FONC_ERR_INTERNAL;
     }
 
-    *hlc = hlc_next(&core->hlc, now_ms());
+    *hlc = hlc_next(&core->hlc, core_now_ms());
 
     return FONC_OK;
 }

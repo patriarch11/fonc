@@ -16,7 +16,7 @@ struct Core {
     Hlc hlc;
 };
 
-uint64_t now_ms(void);
+uint64_t core_now_ms(void);
 FoncResult core_gen_id(struct Core *core, Uuid *out);
 
 #endif
