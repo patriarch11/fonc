@@ -1,8 +1,7 @@
 #ifndef FONC_SER_MACRO_H
 #define FONC_SER_MACRO_H
 
-#include "ser.h"// IWYU pragma: keep
-
+#include "ser.h" // IWYU pragma: keep
 
 #define ENC_U64(enc, v, n) fonc_enc_u64(enc, v);
 #define ENC_I64(enc, v, n) fonc_enc_i64(enc, v);
@@ -15,7 +14,7 @@
 
 #define DEC_U64(dec, out, n) (out = fonc_dec_u64(dec));
 #define DEC_I64(dec, out, n) (out = fonc_dec_i64(dec));
-#define DEC_SIZE_T(dec, out, n) (out =  fonc_dec_size_t(dec));
+#define DEC_SIZE_T(dec, out, n) (out = fonc_dec_size_t(dec));
 #define DEC_U8(dec, out, n) (out = fonc_dec_u8(dec));
 #define DEC_BOOL(dec, out, n) (out = fonc_dec_bool(dec));
 #define DEC_UUID(dec, out, n) (out = fonc_dec_uuid(dec));

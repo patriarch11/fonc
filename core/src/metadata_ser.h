@@ -4,17 +4,17 @@
 #include "api.h"
 #include "metadata.h"
 #include "ser.h"
-#include "uuid.h"
 #include "ser_macro.h" // IWYU pragma: keep
+#include "uuid.h"
 
 #define METADATA_VERSION ((uint8_t)1)
 
 // x-макрос тут чисто для прикладу шо так робить можна
-#define METADATA_FIELDS(ctx, obj, X) \
-    X(ctx, obj, BOOL, has_created_by, 1) \
-    X(ctx, obj, UUID, created_by, UUID_SIZE) \
-    X(ctx, obj, I64, created_at, 8) \
-    X(ctx, obj, U64, hlc, 8) \
+#define METADATA_FIELDS(ctx, obj, X)                                                               \
+    X(ctx, obj, BOOL, has_created_by, 1)                                                           \
+    X(ctx, obj, UUID, created_by, UUID_SIZE)                                                       \
+    X(ctx, obj, I64, created_at, 8)                                                                \
+    X(ctx, obj, U64, hlc, 8)                                                                       \
     X(ctx, obj, BOOL, deleted, 1)
 
 /**

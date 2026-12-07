@@ -5,7 +5,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-
 #include "uuid.h"
 
 #define U64_SIZE sizeof(uint64_t)  // 8
