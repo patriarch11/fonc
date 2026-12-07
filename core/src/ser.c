@@ -7,22 +7,29 @@
 #include <string.h>
 
 /********************************* encoder *********************************/
-// // TODO: додать режим канутера, шоб руками розмір структур не рахувать
-// // зробить як в sprintf
 
-static bool fonc_enc_has(FoncEncoder *dec, size_t n) {
-    if (dec->overflow || dec->cap - dec->len < n) {
-        dec->overflow = true;
+static bool fonc_enc_reserve(FoncEncoder *enc, size_t n) {
+    if (enc->data == NULL) { // режим лічильника
+        enc->len += n;
         return false;
     }
+
+    if (enc->overflow || enc->cap - enc->len < n) {
+        enc->overflow = true;
+        return false;
+    }
+
+    enc->len += n;
 
     return true;
 }
 
 void fonc_enc_u64(FoncEncoder *enc, uint64_t v) {
-    if (!fonc_enc_has(enc, U64_SIZE)) return;
+    if (!fonc_enc_reserve(enc, U64_SIZE)) return;
+
+    size_t start = enc->len - U64_SIZE;
     for (size_t i = 0; i < U64_SIZE; i++) {
-        enc->data[enc->len++] = (uint8_t)(v >> (8 * i));
+        enc->data[start++] = (uint8_t)(v >> (8 * i));
     }
 }
 
@@ -35,8 +42,8 @@ void fonc_enc_size_t(FoncEncoder *enc, size_t v) {
 }
 
 void fonc_enc_u8(FoncEncoder *enc, uint8_t v) {
-    if (!fonc_enc_has(enc, U8_SIZE)) return;
-    enc->data[enc->len++] = v;
+    if (!fonc_enc_reserve(enc, U8_SIZE)) return;
+    enc->data[enc->len - U8_SIZE] = v;
 }
 
 void fonc_enc_bool(FoncEncoder *enc, bool v) {
@@ -44,26 +51,20 @@ void fonc_enc_bool(FoncEncoder *enc, bool v) {
 }
 
 void fonc_enc_uuid(FoncEncoder *enc, Uuid v) {
-    if (!fonc_enc_has(enc, UUID_SIZE)) return;
-    memcpy(enc->data + enc->len, v.bytes, UUID_SIZE);
-    enc->len += UUID_SIZE;
+    if (!fonc_enc_reserve(enc, UUID_SIZE)) return;
+    memcpy(enc->data + (enc->len - UUID_SIZE), v.bytes, UUID_SIZE);
 }
 
-void fonc_enc_raw(FoncEncoder *enc, void *v, size_t n) {
-    if (!fonc_enc_has(enc, n)) return;
-    memcpy(enc->data + enc->len, v, n);
-    enc->len += n;
+void fonc_enc_raw(FoncEncoder *enc, const void *v, size_t n) {
+    if (!fonc_enc_reserve(enc, n)) return;
+    memcpy(enc->data + (enc->len - n), v, n);
 }
 
 // size_t,...value
 void fonc_enc_str(FoncEncoder *enc, const char *v) {
     size_t n = strlen(v);
-    if (!fonc_enc_has(enc, n + SIZE_T_SIZE)) return;
-
-    // записали size
     fonc_enc_size_t(enc, n);
-    // записали дані
-    fonc_enc_raw(enc, (void *)v, n);
+    fonc_enc_raw(enc, v, n);
 }
 
 /********************************* decoder *********************************/

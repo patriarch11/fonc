@@ -33,19 +33,32 @@ static TestEntity make_test_entity(void) {
     };
 }
 
+static void w_entity(FoncEncoder *enc, TestEntity e) {
+    fonc_enc_u64(enc, e.u64_f);
+    fonc_enc_i64(enc, e.i64_f);
+    fonc_enc_u8(enc, e.u8_f);
+    fonc_enc_bool(enc, e.bool_f);
+    fonc_enc_uuid(enc, e.uuid_f);
+    fonc_enc_str(enc, e.str_f);
+}
+
 void test_serialization_and_deserialization_correctness(void) {
     TestEntity e = make_test_entity();
-    size_t e_size =
+    size_t e_size_pre_calc =
         U64_SIZE + U64_SIZE + U8_SIZE + U8_SIZE + UUID_SIZE + SIZE_T_SIZE + strlen(e.str_f);
+
+    FoncEncoder enc_counter = {.data = NULL};
+
+    w_entity(&enc_counter, e);
+
+    size_t e_size = enc_counter.len;
+
+    assert(e_size == e_size_pre_calc);
+
     uint8_t *payload = malloc(e_size);
     FoncEncoder enc = {.cap = e_size, .data = payload};
 
-    fonc_enc_u64(&enc, e.u64_f);
-    fonc_enc_i64(&enc, e.i64_f);
-    fonc_enc_u8(&enc, e.u8_f);
-    fonc_enc_bool(&enc, e.bool_f);
-    fonc_enc_uuid(&enc, e.uuid_f);
-    fonc_enc_str(&enc, e.str_f);
+    w_entity(&enc, e);
 
     assert(!enc.overflow);
     assert(enc.len == e_size);
@@ -77,6 +90,7 @@ void test_serialization_and_deserialization_correctness(void) {
     free(dec_str_f);
 }
 
+// пока тупо 1 царь-тест на типічний сценарій використання
 void test_serializer(void) {
     test_serialization_and_deserialization_correctness();
 }

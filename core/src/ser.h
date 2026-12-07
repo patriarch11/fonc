@@ -12,7 +12,7 @@
 #define SIZE_T_SIZE sizeof(size_t) // 8 бо у нас під 64 бітну ios і macos
 
 typedef struct {
-    uint8_t *data;
+    uint8_t *data; // якщо стоїть NULL,  то ендкодер просто буде рахувать розмір
     size_t len;
     const size_t cap;
     bool overflow;
@@ -26,7 +26,7 @@ void fonc_enc_size_t(FoncEncoder *enc, size_t v);
 void fonc_enc_u8(FoncEncoder *enc, uint8_t v);
 void fonc_enc_bool(FoncEncoder *enc, bool v);
 void fonc_enc_uuid(FoncEncoder *enc, Uuid v);
-void fonc_enc_raw(FoncEncoder *enc, void *v, size_t n);
+void fonc_enc_raw(FoncEncoder *enc, const void *v, size_t n);
 // size_t,...value
 void fonc_enc_str(FoncEncoder *enc, const char *v);
 
