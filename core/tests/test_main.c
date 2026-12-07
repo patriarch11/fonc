@@ -8,6 +8,8 @@ int main(void) {
     test_core();
     test_oplog();
     test_serializer();
+    test_metadata();
+    test_currency();
     puts("all tests passed");
     return 0;
 }

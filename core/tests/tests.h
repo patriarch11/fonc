@@ -15,6 +15,8 @@ void test_db(void);
 void test_core(void);
 void test_oplog(void);
 void test_serializer(void);
+void test_metadata(void);
+void test_currency(void);
 
 #define REMOVE_TEST_DB_FILES(path)                                                                 \
     do {                                                                                           \

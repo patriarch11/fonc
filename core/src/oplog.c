@@ -1,4 +1,5 @@
 #include "oplog.h"
+#include "api.h"
 #include "core_internal.h"
 #include "db.h"
 #include "string.h"
@@ -28,7 +29,7 @@ EntityId entity_id_from_uuid(Uuid id) {
 FoncResult entity_id_from_str(const char *id, EntityId *out) {
     size_t len = strlen(id);
     if (len > ENTITY_ID_MAX) {
-        return FONC_ERR_TOO_BIG_ENTITY_ID;
+        return FONC_ERR_OPLOG_INVALID_ENTITY_ID;
     }
 
     EntityId e = {.len = (uint8_t)len};
@@ -54,7 +55,7 @@ FoncResult oplog_begin(Core *core, uint64_t *hlc) {
     int rc;
     if ((rc = db_exec_args(core->db, "BEGIN", "")) != SQLITE_DONE) {
         fprintf(stderr, "core_write_begin: %s\n", sqlite3_errmsg(core->db));
-        return FONC_ERR_INTERNAL;
+        return FONC_ERR_OPLOG_BEGIN;
     }
 
     *hlc = hlc_next(&core->hlc, core_now_ms());
@@ -78,13 +79,13 @@ FoncResult oplog_commit(Core *core, Entity entity, EntityId entity_id, OpKind ki
         fprintf(stderr, "core_write_commit: insert_oplog: %s\n", sqlite3_errmsg(core->db));
         oplog_rollback(core);
 
-        return FONC_ERR_INTERNAL;
+        return FONC_ERR_OPLOG_COMMIT;
     }
 
     if ((rc = db_exec_args(core->db, "COMMIT", "")) != SQLITE_DONE) {
         fprintf(stderr, "core_write_commit: commit: %s\n", sqlite3_errmsg(core->db));
         oplog_rollback(core);
-        return FONC_ERR_INTERNAL;
+        return FONC_ERR_OPLOG_COMMIT;
     }
 
     return FONC_OK;

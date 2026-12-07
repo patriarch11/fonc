@@ -7,8 +7,8 @@
 #include "uuid.h"
 
 typedef struct {
-    Uuid created_by;
     bool has_created_by;
+    Uuid created_by;
     int64_t created_at;
     uint64_t hlc;
     bool deleted;

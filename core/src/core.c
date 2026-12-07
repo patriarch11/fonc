@@ -43,13 +43,13 @@ FoncResult core_open(const char *db_path, Uuid device_id, Core **out) {
 
     if (db_open(db_path, &core->db) != SQLITE_OK) {
         free(core);
-        return FONC_ERR_DB_OPEN; //  потім змапимо точніше
+        return FONC_ERR_INTERNAL_DB_OPEN; //  потім змапимо точніше
     }
 
     if (db_migrate(core->db) != SQLITE_OK) {
         sqlite3_close_v2(core->db);
         free(core);
-        return FONC_ERR_DB_MIGRATION;
+        return FONC_ERR_INTERNAL_MIGRATION;
     }
 
     sqlite3_stmt *st = NULL;
@@ -61,7 +61,7 @@ FoncResult core_open(const char *db_path, Uuid device_id, Core **out) {
     if (hlc_rc != SQLITE_ROW) {
         fprintf(stderr, "core_open: restore hlc: %s\n", sqlite3_errmsg(core->db));
         core_close(&core);
-        return FONC_ERR_HLC_RESTORE;
+        return FONC_ERR_INTERNAL_HLC;
     }
 
     core->device_id = device_id;
@@ -89,6 +89,7 @@ FoncResult core_gen_id(Core *core, Uuid *out) {
     uint8_t rnd[10];
     arc4random_buf(rnd, sizeof rnd);
 
-    return uuid_generate(&core->uuid_gen, core_now_ms(), rnd, out) == UUID_OK ? FONC_OK
-                                                                              : FONC_ERR_INTERNAL;
+    return uuid_generate(&core->uuid_gen, core_now_ms(), rnd, out) == UUID_OK
+               ? FONC_OK
+               : FONC_ERR_INTERNAL_IDGEN;
 }
