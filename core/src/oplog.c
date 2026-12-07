@@ -1,6 +1,6 @@
 #include "oplog.h"
 #include "api.h"
-#include "core_internal.h"
+#include "core_internal.h" // IWYU pragma: keep
 #include "db.h"
 #include "string.h"
 #include <sqlite3.h>

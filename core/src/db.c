@@ -1,12 +1,16 @@
 #include <sqlite3.h>
 #include <stdarg.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
+#include "api.h"
 #include "db.h"
 #include "utils.h"
+#include "uuid.h"
 
 int db_open(const char *path, sqlite3 **out) {
     *out = NULL;
@@ -131,6 +135,52 @@ int db_exec_args(sqlite3 *db, const char *sql, const char *spec, ...) {
     sqlite3_finalize(st);
 
     return rc;
+}
+
+/**************************** хелпери для читання ***********************************/
+
+FoncResult db_col_text(sqlite3_stmt *st, int i, char *buf, size_t buf_size) {
+    const unsigned char *text = sqlite3_column_text(st, i);
+    int text_len = sqlite3_column_bytes(st, i);
+    if (text == NULL) {
+        buf[0] = '\0';
+        return FONC_OK;
+    }
+    if ((size_t)text_len >= buf_size) {
+        return FONC_ERR_INTERNAL_DB_CORRUPT;
+    }
+
+    memcpy(buf, text, (size_t)text_len);
+    buf[text_len] = '\0';
+
+    return FONC_OK;
+}
+
+// Читає UUID з BLOB-колонки.
+//   present != NULL: колонка може бути NULL, тоді *present = false і *out = нульовий UUID.
+//   present == NULL: колонка обов'язкова, NULL вважається пошкодженими даними.
+// Будь-яка довжина, крім UUID_SIZE, теж вважається пошкодженими даними.
+FoncResult db_col_uuid(sqlite3_stmt *st, int i, Uuid *out, bool *present) {
+    *out = (Uuid){0};
+    if (present != NULL) {
+        *present = false;
+    }
+
+    if (sqlite3_column_type(st, i) == SQLITE_NULL) {
+        return present != NULL ? FONC_OK : FONC_ERR_INTERNAL_DB_CORRUPT;
+    }
+
+    const void *blob = sqlite3_column_blob(st, i);
+    int len = sqlite3_column_bytes(st, i); // саме після column_blob
+    if (blob == NULL || len != UUID_SIZE) {
+        return FONC_ERR_INTERNAL_DB_CORRUPT;
+    }
+
+    memcpy(out->bytes, blob, UUID_SIZE);
+    if (present != NULL) {
+        *present = true;
+    }
+    return FONC_OK;
 }
 
 /**************************** міграції ***********************************/

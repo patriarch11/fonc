@@ -23,7 +23,16 @@ typedef struct {
 } Currency;
 
 FoncResult currency_add(Core *core, CurrencyCode code, Icon icon, uint8_t minor_units);
-FoncResult currency_update(Core *core, CurrencyCode code, Icon icon, uint8_t minor_units);
+FoncResult currency_get(Core *core, CurrencyCode code, Currency *out);
+
+typedef struct {
+    bool has_icon;
+    Icon icon;
+    bool has_minor_units;
+    uint8_t minor_units;
+} CurrencyPatch;
+FoncResult currency_update(Core *core, CurrencyCode code, CurrencyPatch patch);
+
 FoncResult currency_delete(Core *core, CurrencyCode code);
 FoncResult currency_list(Core *core, Currency **out, size_t *count);
 void currency_list_free(Currency *list);
