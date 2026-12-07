@@ -18,7 +18,7 @@ static void currency_enc_w(FoncEncoder *enc, const Currency *c) {
     fonc_enc_str(enc, c->code.s);
     fonc_enc_str(enc, c->icon.s);
     fonc_enc_u8(enc, c->minor_units);
-    metadata_enc_w(enc, &c->metadata);
+    metadata_enc(enc, &c->metadata);
 }
 
 // при успішній сериалізації викликач має сам звільнити out

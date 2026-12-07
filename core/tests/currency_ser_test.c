@@ -177,7 +177,7 @@ static void test_currency_ser_dec_rejects_too_long_code(void) {
     fonc_enc_str(&enc, "TOOLONGCODE");
     fonc_enc_str(&enc, "");
     fonc_enc_u8(&enc, 2);
-    metadata_enc_w(&enc, &c.metadata);
+    metadata_enc(&enc, &c.metadata);
     assert(!enc.overflow);
 
     Currency out = {0};

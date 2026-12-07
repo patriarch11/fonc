@@ -1,9 +1,10 @@
-#ifndef FONC_SYNC_H
-#define FONC_SYNC_H
+#ifndef FONC_SER_H
+#define FONC_SER_H
 
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+
 
 #include "uuid.h"
 

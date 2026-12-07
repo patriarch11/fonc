@@ -32,7 +32,7 @@ static bool metadata_eq(const Metadata *a, const Metadata *b) {
 
 static size_t encode_metadata(const Metadata *m, uint8_t *buf, size_t cap) {
     FoncEncoder enc = {.data = buf, .cap = cap};
-    metadata_enc_w(&enc, m);
+    metadata_enc(&enc, m);
     assert(!enc.overflow);
     return enc.len;
 }
@@ -41,7 +41,7 @@ static void test_metadata_ser_counter_mode_gives_encoded_size(void) {
     Metadata m = make_test_metadata();
     FoncEncoder counter = {.data = NULL};
 
-    metadata_enc_w(&counter, &m);
+    metadata_enc(&counter, &m);
 
     assert(!counter.overflow);
     assert(counter.len == METADATA_ENCODED_SIZE);
@@ -116,7 +116,7 @@ static void test_metadata_ser_enc_overflows_small_buffer(void) {
     uint8_t buf[10];
     FoncEncoder enc = {.data = buf, .cap = sizeof buf};
 
-    metadata_enc_w(&enc, &m);
+    metadata_enc(&enc, &m);
 
     assert(enc.overflow);
     assert(enc.len <= enc.cap);
