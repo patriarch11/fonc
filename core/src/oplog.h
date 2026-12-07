@@ -31,7 +31,7 @@ typedef enum {
     OP_DELETE,
 } OpKind;
 
-FoncResult oplog_begin(Core *core, uint64_t *hlc);
+FoncResult oplog_begin(Core *core);
 FoncResult oplog_commit(Core *core, Entity entity, EntityId entity_id, OpKind kind,
                         const uint8_t *payload, size_t payload_len, uint64_t hlc);
 void oplog_rollback(Core *core);

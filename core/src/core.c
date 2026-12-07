@@ -33,6 +33,10 @@ uint64_t core_now_ms(void) {
     return (uint64_t)ts.tv_sec * 1000u + (uint64_t)ts.tv_nsec / 1000000u;
 }
 
+uint64_t core_next_hlc(Core *core) {
+    return hlc_next(&core->hlc, core_now_ms());
+}
+
 FoncResult core_open(const char *db_path, Uuid device_id, Core **out) {
     *out = NULL;
 

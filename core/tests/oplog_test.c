@@ -9,29 +9,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
-static void test_oplog_begin_should_increase_hlc(void) {
-    Core *core = open_test_core(":memory:");
-
-    uint64_t prev_hlc = core->hlc.last;
-    uint64_t next_hlc;
-
-    FoncResult rc = oplog_begin(core, &next_hlc);
-
-    assert(rc == FONC_OK);
-    assert(next_hlc > prev_hlc);
-    assert(core->hlc.last == next_hlc);
-
-    oplog_rollback(core);
-    close_test_core(&core);
-}
-
 static void test_oplog_commit_should_create_oplog_record(void) {
     Core *core = open_test_core(":memory:");
-    uint64_t hlc;
+    uint64_t hlc = core_next_hlc(core);
     Uuid entity_id;
 
     assert(core_gen_id(core, &entity_id) == FONC_OK);
-    assert(oplog_begin(core, &hlc) == FONC_OK);
+    assert(oplog_begin(core) == FONC_OK);
     assert(oplog_commit(core, ENTITY_CURRENCY, entity_id_from_uuid(entity_id), OP_DELETE,
                         (void *)NULL, (size_t)0, hlc) == FONC_OK);
 
@@ -42,6 +26,5 @@ static void test_oplog_commit_should_create_oplog_record(void) {
 }
 
 void test_oplog(void) {
-    test_oplog_begin_should_increase_hlc();
     test_oplog_commit_should_create_oplog_record();
 }

@@ -51,14 +51,12 @@ static const char *opkind_name(OpKind k) {
     return "unknown";
 }
 
-FoncResult oplog_begin(Core *core, uint64_t *hlc) {
+FoncResult oplog_begin(Core *core) {
     int rc;
     if ((rc = db_exec_args(core->db, "BEGIN", "")) != SQLITE_DONE) {
         fprintf(stderr, "core_write_begin: %s\n", sqlite3_errmsg(core->db));
         return FONC_ERR_OPLOG_BEGIN;
     }
-
-    *hlc = hlc_next(&core->hlc, core_now_ms());
 
     return FONC_OK;
 }
