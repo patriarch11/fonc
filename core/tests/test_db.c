@@ -10,9 +10,10 @@
 static void test_db_migrate_creates_currency_table(void) {
     sqlite3 *db = open_test_db(true);
 
-    int rc = db_exec_args(
-        db, "INSERT INTO currency (code, minor_units, hlc, created_at) VALUES (?1, ?2, ?3, ?4)",
-        "tiII", "UAH", 2, (int64_t)10000, (int64_t)10000);
+    int rc = db_exec_args(db,
+                          "INSERT INTO currency (code, minor_units, hlc, created_at, icon) VALUES "
+                          "(?1, ?2, ?3, ?4, ?5)",
+                          "tiIIt", "TEST", 2, (int64_t)10000, (int64_t)10000, "icon");
 
     close_test_db(db);
     assert(rc == SQLITE_DONE);
@@ -38,15 +39,16 @@ static void test_db_prepare_args_binds_params(void) {
 static void test_db_exec_args_returns_step_code(void) {
     sqlite3 *db = open_test_db(true);
 
-    int plain = db_exec_args(
-        db, "INSERT INTO currency (code, minor_units, hlc, created_at) VALUES (?1, ?2, ?3, ?4)",
-        "tiII", "UAH", 2, (int64_t)10000, (int64_t)10000);
+    int plain = db_exec_args(db,
+                             "INSERT INTO currency (code, minor_units, hlc, created_at, icon) "
+                             "VALUES (?1, ?2, ?3, ?4, ?5)",
+                             "tiIIt", "TEST", 2, (int64_t)10000, (int64_t)10000, "icon");
 
-    int returning =
-        db_exec_args(db,
-                     "INSERT INTO currency (code, minor_units, hlc, created_at) VALUES (?1, ?2, "
-                     "?3, ?4) RETURNING code",
-                     "tiII", "USD", 2, (int64_t)10000, (int64_t)10000);
+    int returning = db_exec_args(
+        db,
+        "INSERT INTO currency (code, minor_units, hlc, created_at, icon) VALUES (?1, ?2, "
+        "?3, ?4, ?5) RETURNING code",
+        "tiIIt", "USD", 2, (int64_t)10000, (int64_t)10000, "icon");
 
     sqlite3_close_v2(db);
     assert(plain == SQLITE_DONE);

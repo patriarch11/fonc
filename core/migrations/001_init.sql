@@ -24,11 +24,22 @@ CREATE INDEX oplog_hlc ON oplog (hlc);
 CREATE TABLE currency (
   code TEXT NOT NULL PRIMARY KEY,
   minor_units INTEGER NOT NULL CHECK (minor_units >= 0),
-  icon TEXT,
+  icon TEXT NOT NULL,
   created_by BLOB CHECK (
     created_by IS NULL
     OR length(created_by) = 16
   ),
+  hlc INTEGER NOT NULL,
+  created_at INTEGER NOT NULL,
+  deleted INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
+) STRICT;
+
+CREATE TABLE account (
+  id BLOB NOT NULL PRIMARY KEY CHECK (length(id) = 16),
+  currency_code TEXT NOT NULL REFERENCES currency (code),
+  icon TEXT NOT NULL,
+  name TEXT NOT NULL,
+  created_by BLOB NOT NULL CHECK (length(created_by) = 16),
   hlc INTEGER NOT NULL,
   created_at INTEGER NOT NULL,
   deleted INTEGER NOT NULL DEFAULT 0 CHECK (deleted IN (0, 1))
