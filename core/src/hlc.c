@@ -15,3 +15,7 @@ uint64_t hlc_next(Hlc *hlc, uint64_t now_ms) {
     hlc->last = max_unit64(now_ms << COUNTER_BYTES, hlc->last + 1);
     return hlc->last;
 }
+
+uint64_t hlc_time(uint64_t hlc) {
+    return hlc >> COUNTER_BYTES;
+}
