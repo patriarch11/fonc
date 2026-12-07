@@ -29,7 +29,7 @@ static inline FoncResult metadata_dec(FoncDecoder *dec, Metadata *m) {
         return FONC_ERR_INTERNAL_DECODE;
     }
     if (version != METADATA_VERSION) {
-       return FONC_ERR_INTERNAL_SER_VERSION_DRIFT;
+        return FONC_ERR_INTERNAL_SER_VERSION_DRIFT;
     }
 
     m->has_created_by = fonc_dec_bool(dec);

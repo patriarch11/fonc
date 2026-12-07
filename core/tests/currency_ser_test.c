@@ -4,8 +4,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "currency_internal.h"
-#include "metadata_internal.h"
+#include "currency.h"
+#include "currency/currency_ser.h"
+#include "metadata_ser.h"
 #include "ser.h"
 #include "tests.h"
 
@@ -48,7 +49,7 @@ static void encode_test_currency(const Currency *c, uint8_t **out, size_t *len) 
     assert(*out != NULL && *len > 0);
 }
 
-static void test_currency_roundtrip(void) {
+static void test_currency_ser_roundtrip(void) {
     Currency c = make_test_currency();
     uint8_t *payload;
     size_t len;
@@ -63,7 +64,7 @@ static void test_currency_roundtrip(void) {
     free(payload);
 }
 
-static void test_currency_roundtrip_empty_icon(void) {
+static void test_currency_ser_roundtrip_empty_icon(void) {
     Currency c = make_test_currency();
     c.icon.s[0] = '\0';
     uint8_t *payload;
@@ -78,7 +79,7 @@ static void test_currency_roundtrip_empty_icon(void) {
     free(payload);
 }
 
-static void test_currency_dec_rejects_empty_payload(void) {
+static void test_currency_ser_dec_rejects_empty_payload(void) {
     uint8_t buf[1] = {1};
     Currency out = {0};
 
@@ -86,7 +87,7 @@ static void test_currency_dec_rejects_empty_payload(void) {
     assert(currency_dec(&out, buf, 0) == FONC_ERR_INTERNAL_DECODE_EMPTY_PAYLOAD);
 }
 
-static void test_currency_dec_rejects_unknown_version(void) {
+static void test_currency_ser_dec_rejects_unknown_version(void) {
     Currency c = make_test_currency();
     uint8_t *payload;
     size_t len;
@@ -99,7 +100,7 @@ static void test_currency_dec_rejects_unknown_version(void) {
     free(payload);
 }
 
-static void test_currency_dec_rejects_unknown_metadata_version(void) {
+static void test_currency_ser_dec_rejects_unknown_metadata_version(void) {
     Currency c = make_test_currency();
     uint8_t *payload;
     size_t len;
@@ -112,7 +113,7 @@ static void test_currency_dec_rejects_unknown_metadata_version(void) {
     free(payload);
 }
 
-static void test_currency_dec_fails_on_truncated_fields(void) {
+static void test_currency_ser_dec_fails_on_truncated_fields(void) {
     Currency c = make_test_currency();
     uint8_t *payload;
     size_t len;
@@ -128,7 +129,7 @@ static void test_currency_dec_fails_on_truncated_fields(void) {
     free(payload);
 }
 
-static void test_currency_dec_fails_on_truncated_metadata(void) {
+static void test_currency_ser_dec_fails_on_truncated_metadata(void) {
     Currency c = make_test_currency();
     uint8_t *payload;
     size_t len;
@@ -143,7 +144,7 @@ static void test_currency_dec_fails_on_truncated_metadata(void) {
     free(payload);
 }
 
-static void test_currency_dec_rejects_trailing_bytes(void) {
+static void test_currency_ser_dec_rejects_trailing_bytes(void) {
     Currency c = make_test_currency();
     uint8_t *payload;
     size_t len;
@@ -160,7 +161,7 @@ static void test_currency_dec_rejects_trailing_bytes(void) {
     free(payload);
 }
 
-static void test_currency_dec_rejects_too_long_code(void) {
+static void test_currency_ser_dec_rejects_too_long_code(void) {
     // беремо справжній байт версії з коректного payload, щоб не дублювати константу.
     Currency c = make_test_currency();
     uint8_t *valid;
@@ -184,14 +185,14 @@ static void test_currency_dec_rejects_too_long_code(void) {
     assert(currency_dec(&out, buf, enc.len) == FONC_ERR_INTERNAL_DECODE_TRUNCATED);
 }
 
-void test_currency(void) {
-    test_currency_roundtrip();
-    test_currency_roundtrip_empty_icon();
-    test_currency_dec_rejects_empty_payload();
-    test_currency_dec_rejects_unknown_version();
-    test_currency_dec_rejects_unknown_metadata_version();
-    test_currency_dec_fails_on_truncated_fields();
-    test_currency_dec_fails_on_truncated_metadata();
-    test_currency_dec_rejects_trailing_bytes();
-    test_currency_dec_rejects_too_long_code();
+void test_currency_ser(void) {
+    test_currency_ser_roundtrip();
+    test_currency_ser_roundtrip_empty_icon();
+    test_currency_ser_dec_rejects_empty_payload();
+    test_currency_ser_dec_rejects_unknown_version();
+    test_currency_ser_dec_rejects_unknown_metadata_version();
+    test_currency_ser_dec_fails_on_truncated_fields();
+    test_currency_ser_dec_fails_on_truncated_metadata();
+    test_currency_ser_dec_rejects_trailing_bytes();
+    test_currency_ser_dec_rejects_too_long_code();
 }

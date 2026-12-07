@@ -10,44 +10,44 @@ SQLITE_FLAGS := -DSQLITE_DQS=0 \
                 -DSQLITE_DEFAULT_WAL_SYNCHRONOUS=1 \
                 -DSQLITE_OMIT_DEPRECATED
 
-SRC        := $(wildcard src/*.c)
+SRC        := $(wildcard src/*.c src/*/*.c)
 OBJ        := $(SRC:src/%.c=build/%.o) build/sqlite3.o
 TEST_SRC   := $(wildcard tests/*.c)
 MIGRATIONS := $(wildcard migrations/*.sql)
 GEN        := $(MIGRATIONS:migrations/%.sql=build/gen/%.sql.h)
 
+FORMAT_SRC := $(wildcard src/*.c src/*.h src/*/*.c src/*/*.h include/*.h tests/*.c tests/*.h)
+
 .DEFAULT_GOAL := test
 
 build/%.o: src/%.c
-	@mkdir -p build
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(DEBUG) -MMD -c $< -o $@
 
+build/sqlite3.o: vendor/sqlite/sqlite3.c
+	@mkdir -p $(dir $@)
+	$(CC) -O2 -w $(SQLITE_FLAGS) -c $< -o $@
+
 build/gen/%.sql.h: migrations/%.sql
-	@mkdir -p build/gen
+	@mkdir -p $(dir $@)
 	{ echo 'static const char migration_$*[] = {'; xxd -i < $<; echo ', 0x00 };'; } > $@
 
-build/sqlite3.o: vendor/sqlite/sqlite3.c
-	@mkdir -p build
-	$(CC) -O2 -w $(SQLITE_FLAGS) -c $< -o $@
+build/db.o: $(GEN)
 
 build/test: $(OBJ) $(TEST_SRC)
 	$(CC) $(CFLAGS) $(DEBUG) $^ $(LDLIBS) -o $@
 
-build/db.o: $(GEN)
-
-
-gen: $(GEN)
-
 test: build/test
 	./build/test
+
+gen: $(GEN)
 
 clean:
 	rm -rf build
 
 format:
-	clang-format -i src/*.c src/*.h include/*.h tests/*.c tests/*.h
-	for f in migrations/*.sql; do sql-formatter --language sqlite --fix "$$f"; done
-
+	clang-format -i $(FORMAT_SRC)
+	for f in $(MIGRATIONS); do sql-formatter --language sqlite --fix "$$f"; done
 
 -include $(OBJ:.o=.d)
-.PHONY: test clean gen format
+.PHONY: test gen clean format

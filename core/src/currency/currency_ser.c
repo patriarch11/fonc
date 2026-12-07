@@ -1,8 +1,8 @@
-#include "currency.h"
+#include "currency/currency_ser.h"
 #include "api.h"
-#include "core_internal.h"
+#include "currency.h"
 #include "icon.h"
-#include "metadata_internal.h"
+#include "metadata_ser.h"
 #include "oplog.h"
 #include "ser.h"
 #include <sqlite3.h>

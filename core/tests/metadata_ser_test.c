@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#include "metadata_internal.h"
+#include "metadata_ser.h"
 #include "ser.h"
 #include "tests.h"
 
@@ -37,7 +37,7 @@ static size_t encode_metadata(const Metadata *m, uint8_t *buf, size_t cap) {
     return enc.len;
 }
 
-static void test_metadata_counter_mode_gives_encoded_size(void) {
+static void test_metadata_ser_counter_mode_gives_encoded_size(void) {
     Metadata m = make_test_metadata();
     FoncEncoder counter = {.data = NULL};
 
@@ -47,7 +47,7 @@ static void test_metadata_counter_mode_gives_encoded_size(void) {
     assert(counter.len == METADATA_ENCODED_SIZE);
 }
 
-static void test_metadata_roundtrip(void) {
+static void test_metadata_ser_roundtrip(void) {
     Metadata m = make_test_metadata();
     uint8_t buf[64];
     size_t len = encode_metadata(&m, buf, sizeof buf);
@@ -62,7 +62,7 @@ static void test_metadata_roundtrip(void) {
     assert(metadata_eq(&m, &out));
 }
 
-static void test_metadata_roundtrip_without_created_by(void) {
+static void test_metadata_ser_roundtrip_without_created_by(void) {
     Metadata m = make_test_metadata();
     m.has_created_by = false;
     m.created_by = (Uuid){0};
@@ -77,7 +77,7 @@ static void test_metadata_roundtrip_without_created_by(void) {
     assert(metadata_eq(&m, &out));
 }
 
-static void test_metadata_dec_rejects_unknown_version(void) {
+static void test_metadata_ser_dec_rejects_unknown_version(void) {
     Metadata m = make_test_metadata();
     uint8_t buf[64];
     size_t len = encode_metadata(&m, buf, sizeof buf);
@@ -89,7 +89,7 @@ static void test_metadata_dec_rejects_unknown_version(void) {
     assert(metadata_dec(&dec, &out) == FONC_ERR_INTERNAL_SER_VERSION_DRIFT);
 }
 
-static void test_metadata_dec_fails_on_empty(void) {
+static void test_metadata_ser_dec_fails_on_empty(void) {
     uint8_t buf[1] = {0};
     Metadata out = {0};
     FoncDecoder dec = {.data = buf, .len = 0};
@@ -98,7 +98,7 @@ static void test_metadata_dec_fails_on_empty(void) {
     assert(dec.error);
 }
 
-static void test_metadata_dec_fails_on_truncated(void) {
+static void test_metadata_ser_dec_fails_on_truncated(void) {
     Metadata m = make_test_metadata();
     uint8_t buf[64];
     size_t len = encode_metadata(&m, buf, sizeof buf);
@@ -111,7 +111,7 @@ static void test_metadata_dec_fails_on_truncated(void) {
     }
 }
 
-static void test_metadata_enc_overflows_small_buffer(void) {
+static void test_metadata_ser_enc_overflows_small_buffer(void) {
     Metadata m = make_test_metadata();
     uint8_t buf[10];
     FoncEncoder enc = {.data = buf, .cap = sizeof buf};
@@ -122,12 +122,12 @@ static void test_metadata_enc_overflows_small_buffer(void) {
     assert(enc.len <= enc.cap);
 }
 
-void test_metadata(void) {
-    test_metadata_counter_mode_gives_encoded_size();
-    test_metadata_roundtrip();
-    test_metadata_roundtrip_without_created_by();
-    test_metadata_dec_rejects_unknown_version();
-    test_metadata_dec_fails_on_empty();
-    test_metadata_dec_fails_on_truncated();
-    test_metadata_enc_overflows_small_buffer();
+void test_metadata_ser(void) {
+    test_metadata_ser_counter_mode_gives_encoded_size();
+    test_metadata_ser_roundtrip();
+    test_metadata_ser_roundtrip_without_created_by();
+    test_metadata_ser_dec_rejects_unknown_version();
+    test_metadata_ser_dec_fails_on_empty();
+    test_metadata_ser_dec_fails_on_truncated();
+    test_metadata_ser_enc_overflows_small_buffer();
 }
